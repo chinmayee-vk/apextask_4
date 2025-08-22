@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Chinmayee Kanumuri — Portfolio, To-Do & Products</title>
+<style>
+  :root{
+    --bg:#0b0f14; --card:#111720; --text:#eaf2ff; --muted:#9bb0cb; --accent:#77c1ff;
+    --ok:#2ecc71; --warn:#ffca3a; --bad:#ff6b6b; --stroke:#1c2430;
+  }
+  :root.light{
+    --bg:#f7fbff; --card:#ffffff; --text:#10131a; --muted:#506178; --accent:#2563eb;
+    --ok:#19954e; --warn:#b68a00; --bad:#d13b3b; --stroke:#e6eef7;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0; font:16px/1.55 system-ui,-apple-system,Segoe UI,Roboto,Ubuntu;
+    background:linear-gradient(180deg,var(--bg),color-mix(in srgb,var(--bg) 85%,#0000));
+    color:var(--text);
+  }
+  /* Layout */
+  .shell{max-width:1100px;margin:auto;padding:20px}
+  header{
+    position:sticky; top:0; z-index:10; backdrop-filter: blur(8px);
+    background:color-mix(in srgb,var(--bg) 85%, #0000);
+    border-bottom:1px solid var(--stroke);
+  }
+  .nav{
+    display:flex; align-items:center; gap:10px; padding:12px 0;
+  }
+  .brand{font-weight:800; letter-spacing:.3px;}
+  .grow{flex:1}
+  .nav a, .nav button{
+    appearance:none; border:1px solid var(--stroke); background:var(--card); color:var(--text);
+    padding:8px 12px; border-radius:999px; cursor:pointer; text-decoration:none; font-weight:600;
+  }
+  .nav a.active{outline:2px solid var(--accent)}
+  .theme-toggle{border-color:color-mix(in srgb, var(--accent) 40%, var(--stroke));}
+  main{padding:18px 0 48px}
+  section{display:none; animation:fade .25s ease}
+  section.active{display:block}
+  @keyframes fade{from{opacity:.5; transform:translateY(4px)}}
+
+  /* Cards & grids */
+  .grid{display:grid; gap:16px}
+  .grid.cols-3{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+  .card{
+    background:var(--card); border:1px solid var(--stroke); border-radius:16px; padding:16px;
+    box-shadow:0 10px 24px rgba(0,0,0,.08), inset 0 1px 0 rgba(255,255,255,.02);
+  }
+  .tag{display:inline-flex; align-items:center; gap:6px; padding:4px 10px;
+    border-radius:999px; border:1px solid var(--stroke); background:color-mix(in srgb,var(--card) 70%, #0000);
+    color:var(--muted); font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:.06em;
+  }
+  h1,h2,h3{margin:.2em 0 .6em}
+  h1{font-size:clamp(28px,4vw,40px)}
+  h2{font-size:clamp(22px,3vw,28px)}
+  h3{font-size:18px}
+  p{margin:.4em 0 1em; color:var(--muted)}
+  .row{display:flex; gap:12px; align-items:center; flex-wrap:wrap}
+  .pill-input, select, input, textarea{
+    background:var(--card); color:var(--text); border:1px solid var(--stroke);
+    border-radius:12px; padding:10px 12px; width:100%;
+  }
+  textarea{min-height:110px; resize:vertical}
+  .btn{
+    background:var(--accent); color:white; border:none; padding:10px 14px; border-radius:12px; cursor:pointer;
+    font-weight:700;
+  }
+  .btn.ghost{background:transparent; border:1px solid var(--stroke); color:var(--text)}
+  .right{margin-left:auto}
+  .muted{color:var(--muted)}
+  .hr{height:1px;background:var(--stroke);margin:16px 0;border-radius:1px}
+
+  /* To-Do */
+  .todo-item{display:flex; align-items:flex-start; gap:10px; padding:10px; border-radius:12px; border:1px solid var(--stroke)}
+  .todo-item.done{opacity:.7; text-decoration:line-through}
+  .todo-item .title{font-weight:700}
+  .todo-item small{color:var(--muted)}
+  .todo-actions{margin-left:auto; display:flex; gap:8px}
+  .todo-actions button{padding:6px 10px; border-radius:10px; border:1px solid var(--stroke); background:transparent; color:var(--text); cursor:pointer}
+
+  /* Products */
+  .filters{display:grid; gap:12px; grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}
+  .product{display:flex; gap:12px}
+  .product img{width:90px; height:90px; border-radius:12px; object-fit:cover; border:1px solid var(--stroke)}
+  .price{font-weight:800}
+  .rating{font-weight:700}
+  .list .product{flex-direction:row}
+  .gridlist{display:grid; gap:14px; grid-template-columns:repeat(auto-fit, minmax(260px,1fr))}
+  .gridlist.list{grid-template-columns:1fr}
+  .tiny{font-size:12px; color:var(--muted)}
+  .chip{display:inline-flex; gap:6px; align-items:center; padding:4px 10px; border-radius:999px; border:1px solid var(--stroke)}
+  .switch{display:inline-flex; align-items:center; gap:8px}
+  .switch input{accent-color:var(--accent)}
+  .stat{display:flex; gap:6px; align-items:center}
+  .kbd{font-family:ui-monospace, SFMono-Regular, Menlo, monospace; border:1px solid var(--stroke); border-bottom-width:3px; padding:2px 6px; border-radius:6px; background:color-mix(in srgb,var(--card) 80%, #0000)}
+  @media (max-width:520px){ .product img{width:76px;height:76px} }
+</style>
+</head>
+<body>
+  <header>
+    <div class="shell nav">
+      <div class="brand">🌟 Chinmayee Kanumuri</div>
+      <nav class="row">
+        <a href="#home" data-route class="active">Home</a>
+        <a href="#projects" data-route>Projects</a>
+        <a href="#todo" data-route>To-Do</a>
+        <a href="#shop" data-route>Products</a>
+        <a href="#contact" data-route>Contact</a>
+      </nav>
+      <button class="theme-toggle right" id="toggleTheme" title="Toggle light/dark">🌓</button>
+    </div>
+  </header>
+
+  <main class="shell">
+    <!-- HOME -->
+    <section id="home" class="active">
+      <span class="tag">About</span>
+      <h1>Hey! I’m Chinmayee 👋</h1>
+      <p>
+        I’m a <b>3rd-year B.Tech (CSE)</b> student at <b>RGUKT Ongole</b>. I love building sleek UIs and practical web apps with
+        HTML, CSS, and JavaScript. This single page showcases my portfolio, a localStorage-powered To-Do app,
+        and an interactive product listing with filters & sorting.
+      </p>
+
+      <div class="grid cols-3">
+        <div class="card">
+          <h3>🎯 Skills</h3>
+          <div class="row" style="gap:8px;flex-wrap:wrap">
+            <span class="chip">HTML5</span>
+            <span class="chip">CSS3</span>
+            <span class="chip">JavaScript</span>
+            <span class="chip">React (learning)</span>
+            <span class="chip">Git & GitHub</span>
+            <span class="chip">Responsive UI</span>
+          </div>
+        </div>
+        <div class="card">
+          <h3>📌 Highlights</h3>
+          <ul>
+            <li>Built this unified single-file app (Portfolio + To-Do + Shop)</li>
+            <li>Clean, responsive design with dark mode</li>
+            <li>Vanilla JS, no external libraries</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>🗂 Quick Links</h3>
+          <p><span class="kbd">Home</span> • <span class="kbd">Projects</span> • <span class="kbd">To-Do</span> • <span class="kbd">Products</span> • <span class="kbd">Contact</span></p>
+          <p class="tiny">Tip: Use the top nav to switch sections.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- PROJECTS -->
+    <section id="projects">
+      <span class="tag">Projects</span>
+      <h2>Selected Projects</h2>
+      <div class="grid cols-3">
+        <article class="card">
+          <h3>🧭 Single-File Portfolio Suite</h3>
+          <p>All-in-one portfolio + To-Do + product listing. LocalStorage persistence, dark mode, responsive UI.</p>
+          <p class="tiny">Tech: HTML, CSS, JS</p>
+        </article>
+        <article class="card">
+          <h3>📝 Notes & To-Do</h3>
+          <p>Task manager with priorities, due dates, and search. Fully offline via localStorage.</p>
+          <p class="tiny">Tech: HTML, CSS, JS</p>
+        </article>
+        <article class="card">
+          <h3>🛍️ Product Filters</h3>
+          <p>Search, category filtering, price range, min rating, and sorting by price/name/rating.</p>
+          <p class="tiny">Tech: HTML, CSS, JS</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- TODO -->
+    <section id="todo">
+      <span class="tag">To-Do / Notes</span>
+      <h2>Stay organised ✍️</h2>
+
+      <div class="card">
+        <div class="grid" style="grid-template-columns:1.2fr .8fr; gap:18px">
+          <div>
+            <label>Task</label>
+            <input id="todoTitle" class="pill-input" placeholder="What do you need to do?" />
+            <div class="row" style="margin-top:8px">
+              <select id="todoPriority" style="max-width:160px">
+                <option value="normal">Priority: Normal</option>
+                <option value="high">Priority: High</option>
+                <option value="low">Priority: Low</option>
+              </select>
+              <input id="todoDue" type="date" style="max-width:180px" />
+              <button class="btn" id="addTodo">Add Task ➕</button>
+              <button class="btn ghost" id="clearDone">Clear Completed</button>
+            </div>
+          </div>
+          <div>
+            <label>Search</label>
+            <input id="todoSearch" class="pill-input" placeholder="Filter tasks..." />
+            <div class="row" style="margin-top:8px">
+              <label class="switch"><input type="checkbox" id="showOnlyOpen" /> Show only open</label>
+              <label class="switch"><input type="checkbox" id="sortByDue" /> Sort by due date</label>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="todoList" class="grid" style="margin-top:16px"></div>
+      <p class="tiny" id="todoStats"></p>
+    </section>
+
+    <!-- PRODUCTS -->
+    <section id="shop">
+      <span class="tag">Product Listing</span>
+      <h2>Explore Products 🛒</h2>
+
+      <div class="card">
+        <div class="filters">
+          <input id="q" class="pill-input" placeholder="Search by name…" />
+          <select id="sort">
+            <option value="relevance">Sort: Relevance</option>
+            <option value="price-asc">Price: Low → High</option>
+            <option value="price-desc">Price: High → Low</option>
+            <option value="rating-desc">Rating: High → Low</option>
+            <option value="name-asc">Name: A → Z</option>
+          </select>
+          <div>
+            <label>Price Min</label>
+            <input id="minPrice" type="number" min="0" step="1" class="pill-input" placeholder="0" />
+          </div>
+          <div>
+            <label>Price Max</label>
+            <input id="maxPrice" type="number" min="0" step="1" class="pill-input" placeholder="9999" />
+          </div>
+          <div>
+            <label>Min Rating</label>
+            <input id="minRating" type="number" min="0" max="5" step="0.5" class="pill-input" placeholder="0–5" />
+          </div>
+          <div class="row">
+            <label class="switch"><input type="checkbox" id="viewList" /> List view</label>
+            <label class="switch"><input type="checkbox" id="currencyINR" checked /> ₹ INR</label>
+            <button class="btn right" id="resetFilters">Reset</button>
+          </div>
+        </div>
+        <div class="hr"></div>
+        <div id="categoryChips" class="row" style="gap:8px;flex-wrap:wrap"></div>
+      </div>
+
+      <div id="productsWrap" class="gridlist" style="margin-top:16px"></div>
+      <p class="tiny" id="prodStats"></p>
+    </section>
+
+    <!-- CONTACT -->
+    <section id="contact">
+      <span class="tag">Contact</span>
+      <h2>Let’s connect 💬</h2>
+      <div class="grid cols-3">
+        <form class="card" id="contactForm">
+          <label>Name</label>
+          <input required class="pill-input" id="cName" placeholder="Your name" />
+          <label>Email</label>
+          <input required type="email" class="pill-input" id="cEmail" placeholder="you@example.com" />
+          <label>Message</label>
+          <textarea required id="cMsg" placeholder="Say hi 👋 or let’s collaborate…"></textarea>
+          <div class="row">
+            <button class="btn" type="submit">Send</button>
+            <span class="muted">This demo validates and shows a preview.</span>
+          </div>
+        </form>
+        <div class="card">
+          <h3>📍 Details</h3>
+          <p><b>Chinmayee Kanumuri</b><br/>3rd-year B.Tech (CSE), RGUKT Ongole</p>
+          <p>Interests: Web Dev, Frontend, UI/UX</p>
+          <p>Open to: Internships, Projects, Collaborations</p>
+        </div>
+        <div class="card">
+          <h3>✅ What this page demonstrates</h3>
+          <ul>
+            <li>Multi-section SPA with router-style navigation</li>
+            <li>LocalStorage for tasks & theme</li>
+            <li>Product filters, sorting, view options, currency toggle</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+<script>
+/* ---------- Tiny Router + Theme ---------- */
+const $ = (s, p=document)=>p.querySelector(s);
+const $$ = (s, p=document)=>[...p.querySelectorAll(s)];
+
+const routes = $$('#header [data-route]'); // none—kept for reference
+const links = $$('a[data-route]');
+function go(hash){
+  if(!hash) hash = '#home';
+  links.forEach(a=>a.classList.toggle('active', a.getAttribute('href')===hash));
+  $$('main section').forEach(sec=>sec.classList.toggle('active', '#'+sec.id===hash));
+  history.replaceState(null, '', hash);
+}
+links.forEach(a=>a.addEventListener('click', (e)=>{ e.preventDefault(); go(a.getAttribute('href')); }));
+go(location.hash || '#home');
+
+const THEME_KEY='ck_theme';
+function applyTheme(mode){
+  if(mode==='light'){ document.documentElement.classList.add('light'); }
+  else { document.documentElement.classList.remove('light'); }
+  localStorage.setItem(THEME_KEY, mode);
+}
+applyTheme(localStorage.getItem(THEME_KEY) || 'dark');
+$('#toggleTheme').onclick = ()=>applyTheme(document.documentElement.classList.contains('light')?'dark':'light');
+
+/* ---------- To-Do App (localStorage) ---------- */
+const TODO_KEY='ck_todos_v1';
+let todos = JSON.parse(localStorage.getItem(TODO_KEY)||'[]');
+
+function saveTodos(){ localStorage.setItem(TODO_KEY, JSON.stringify(todos)); renderTodos(); }
+
+function renderTodos(){
+  const wrap = $('#todoList');
+  const q = $('#todoSearch').value.trim().toLowerCase();
+  const onlyOpen = $('#showOnlyOpen').checked;
+  const sortByDue = $('#sortByDue').checked;
+  let list = [...todos];
+  if(q) list = list.filter(t => (t.title+t.notes).toLowerCase().includes(q));
+  if(onlyOpen) list = list.filter(t => !t.done);
+  if(sortByDue) list.sort((a,b)=>(a.due||'').localeCompare(b.due||''));
+  else list.sort((a,b)=>Number(a.done)-Number(b.done) || b.created - a.created);
+
+  wrap.innerHTML='';
+  if(!list.length){ wrap.innerHTML = `<div class="muted">No tasks. Add one above! 🎯</div>`; }
+  list.forEach((t,i)=>{
+    const el = document.createElement('div');
+    el.className='todo-item card '+(t.done?'done':'');
+    el.innerHTML = `
+      <input type="checkbox" ${t.done?'checked':''} aria-label="done"/>
+      <div style="flex:1">
+        <div class="title">${escapeHTML(t.title)}</div>
+        <small>${t.priority.toUpperCase()} ${t.due? ' • Due '+t.due:''}</small>
+      </div>
+      <div class="todo-actions">
+        <button data-act="edit">✏️</button>
+        <button data-act="del">🗑️</button>
+      </div>
+    `;
+    el.querySelector('input').onchange = (e)=>{ t.done=e.target.checked; saveTodos(); };
+    el.querySelector('[data-act="del"]').onclick=()=>{ todos=todos.filter(x=>x!==t); saveTodos(); };
+    el.querySelector('[data-act="edit"]').onclick=()=>{
+      const title = prompt('Edit task title:', t.title)||t.title;
+      const due = prompt('Edit due date (YYYY-MM-DD):', t.due||'')||t.due;
+      const pr = prompt('Priority (high/normal/low):', t.priority)||t.priority;
+      Object.assign(t, {title, due, priority: (pr||'normal').toLowerCase()});
+      saveTodos();
+    };
+    wrap.appendChild(el);
+  });
+  const open = todos.filter(t=>!t.done).length;
+  $('#todoStats').textContent = `${todos.length} tasks • ${open} open`;
+}
+function escapeHTML(s){ return s.replace(/[&<>"']/g, m=>({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;' }[m])); }
+
+$('#addTodo').onclick=()=>{
+  const title = $('#todoTitle').value.trim();
+  if(!title) return alert('Please enter a task.');
+  const due = $('#todoDue').value || null;
+  const priority = $('#todoPriority').value;
+  todos.unshift({ id:crypto.randomUUID(), title, priority, due, done:false, created: Date.now() });
+  $('#todoTitle').value=''; $('#todoDue').value='';
+  saveTodos();
+};
+$('#clearDone').onclick=()=>{ if(confirm('Delete all completed tasks?')){ todos=todos.filter(t=>!t.done); saveTodos(); } };
+$('#todoSearch').oninput=$('#showOnlyOpen').onchange=$('#sortByDue').onchange=renderTodos;
+renderTodos();
+
+/* ---------- Products: data + filters + sort ---------- */
+const PRODUCTS = [
+  {id:1, name:'Aero Headphones',        cat:'Electronics', price:1499, rating:4.4, img:'https://picsum.photos/seed/a1/200'},
+  {id:2, name:'Comfy Cotton T-Shirt',    cat:'Fashion',     price:499,  rating:4.0, img:'https://picsum.photos/seed/a2/200'},
+  {id:3, name:'Smart Fitness Band',      cat:'Electronics', price:1999, rating:4.6, img:'https://picsum.photos/seed/a3/200'},
+  {id:4, name:'Hardcover Notebook',      cat:'Stationery',  price:199,  rating:4.2, img:'https://picsum.photos/seed/a4/200'},
+  {id:5, name:'Ceramic Coffee Mug',      cat:'Home',        price:299,  rating:4.1, img:'https://picsum.photos/seed/a5/200'},
+  {id:6, name:'Running Shoes',           cat:'Fashion',     price:2499, rating:4.5, img:'https://picsum.photos/seed/a6/200'},
+  {id:7, name:'LED Desk Lamp',           cat:'Home',        price:899,  rating:4.3, img:'https://picsum.photos/seed/a7/200'},
+  {id:8, name:'Wireless Mouse',          cat:'Electronics', price:799,  rating:4.0, img:'https://picsum.photos/seed/a8/200'},
+  {id:9, name:'Canvas Backpack',         cat:'Fashion',     price:1599, rating:4.2, img:'https://picsum.photos/seed/a9/200'},
+  {id:10,name:'Gel Pens (10 pack)',      cat:'Stationery',  price:149,  rating:3.9, img:'https://picsum.photos/seed/a10/200'}
+];
+
+const CATS=[...new Set(PRODUCTS.map(p=>p.cat))];
+const categoryChips = $('#categoryChips');
+CATS.forEach(c=>{
+  const chip = document.createElement('label');
+  chip.className='chip';
+  chip.innerHTML=`<input type="checkbox" value="${c}" checked/> ${c}`;
+  categoryChips.appendChild(chip);
+});
+function state(){
+  const cats=[...categoryChips.querySelectorAll('input:checked')].map(x=>x.value);
+  return {
+    q: $('#q').value.trim().toLowerCase(),
+    sort: $('#sort').value,
+    minPrice: Number($('#minPrice').value || -Infinity),
+    maxPrice: Number($('#maxPrice').value || Infinity),
+    minRating: Number($('#minRating').value || 0),
+    cats, list: $('#viewList').checked, inr: $('#currencyINR').checked
+  };
+}
+function priceFmt(v, inr){
+  return inr ? `₹${v}` : `$${(v/85).toFixed(2)}`;
+}
+function apply(){
+  const s=state();
+  let list = PRODUCTS.filter(p=>
+    (s.cats.includes(p.cat)) &&
+    (p.price>=s.minPrice && p.price<=s.maxPrice) &&
+    (p.rating>=s.minRating) &&
+    (!s.q || p.name.toLowerCase().includes(s.q))
+  );
+  switch(s.sort){
+    case 'price-asc':  list.sort((a,b)=>a.price-b.price); break;
+    case 'price-desc': list.sort((a,b)=>b.price-a.price); break;
+    case 'rating-desc':list.sort((a,b)=>b.rating-a.rating); break;
+    case 'name-asc':   list.sort((a,b)=>a.name.localeCompare(b.name)); break;
+    default: /* relevance: keep as is */ ;
+  }
+  const wrap = $('#productsWrap');
+  wrap.classList.toggle('list', s.list);
+  wrap.innerHTML='';
+  list.forEach(p=>{
+    const card = document.createElement('div');
+    card.className='card';
+    card.innerHTML = `
+      <div class="product">
+        <img alt="${p.name}" src="${p.img}" />
+        <div style="flex:1">
+          <div class="row" style="justify-content:space-between">
+            <h3 style="margin:0">${p.name}</h3>
+            <span class="tag">${p.cat}</span>
+          </div>
+          <div class="row">
+            <span class="price">${priceFmt(p.price, s.inr)}</span>
+            <span class="rating">⭐ ${p.rating}</span>
+          </div>
+          <p class="tiny">Great quality and value. Ships in 2–4 days.</p>
+          <div class="row">
+            <button class="btn">Add to cart</button>
+            <button class="btn ghost">Wishlist 🤍</button>
+          </div>
+        </div>
+      </div>
+    `;
+    wrap.appendChild(card);
+  });
+  $('#prodStats').textContent = `${list.length} items • View: ${s.list?'List':'Grid'} • Currency: ${s.inr?'INR':'USD'}`;
+}
+['q','sort','minPrice','maxPrice','minRating','viewList','currencyINR'].forEach(id=>$( '#'+id ).addEventListener(id==='q'?'input':'change', apply));
+categoryChips.addEventListener('change', apply);
+$('#resetFilters').onclick=()=>{
+  $('#q').value=''; $('#sort').value='relevance';
+  $('#minPrice').value=''; $('#maxPrice').value=''; $('#minRating').value='';
+  $('#viewList').checked=false; $('#currencyINR').checked=true;
+  categoryChips.querySelectorAll('input').forEach(cb=>cb.checked=true);
+  apply();
+};
+apply();
+
+/* ---------- Contact (demo validation + preview) ---------- */
+$('#contactForm').addEventListener('submit', (e)=>{
+  e.preventDefault();
+  const name=$('#cName').value.trim(), email=$('#cEmail').value.trim(), msg=$('#cMsg').value.trim();
+  if(!name || !email || !msg) return alert('Please complete the form.');
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return alert('Please enter a valid email.');
+  const preview = `Thanks, ${name}! 📬\n\nYour message:\n${msg}\n\n(Preview only — hook to backend/email later.)`;
+  alert(preview);
+  e.target.reset();
+});
+</script>
+</body>
+</html>
